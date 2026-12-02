@@ -18,14 +18,26 @@
     <div class="page_content">
         
         <h1 style="text-align:left;">Jen Jen Chung<span style="float:right;font-size: 16px;"><a href="https://scholar.google.com/citations?user=FpzRM5UAAAAJ&hl=en" target="_blank">[<b>Google scholar</b>]</a></span></h1>
+
+        <!-- <div class="publication-filter">
+        <label for="yearFilter"><b>Year:</b></label>
+        <select id="yearFilter">
+            <option value="all">All Years</option>
+        </select>
+        </div> -->
+
+        <div id="yearChips" class="year-chips"></div>
+        <div id="olderYearContainer" class="older-year-container"></div>
+
+
         <h2 align="left">2026</h2>
         <section id="Bohm2026quantization">
         <p>
-            P. Bohm, P. Pounds, P. Moghadam, A. Chapman, and J. J. Chung. <b>Quantization of DRL Models for Embedded Microcontrollers</b>. In <i>Proceedings of the IEEE International Conference on Robotics and Automation (ICRA 2026)</i>, 2026. <a href="Papers/Bohm2026quantization.pdf">[<b>pdf</b>]</a> <a href="Bibtex/Bohm2026ICRA.html">[<b>cite</b>]</a> <a href="gallery.html#Bohm2026ICRA">[<b>video</b>]</a>
+            P. Bohm, P. Pounds, P. Moghadam, A. Chapman, and J. J. Chung. <a href="https://ieeexplore.ieee.org/abstract/document/11696305" target="_blank"><b>Quantization of DRL Models for Embedded Microcontrollers</b></a>. In <i>Proceedings of the IEEE International Conference on Robotics and Automation (ICRA 2026)</i>, 2026. <a href="Papers/Bohm2026quantization.pdf">[<b>pdf</b>]</a> <a href="Bibtex/Bohm2026ICRA.html">[<b>cite</b>]</a> <a href="gallery.html#Bohm2026ICRA">[<b>video</b>]</a>
         </p></section>
         <section id="Smith2026approximate">
         <p>
-            N. Smith, J. J. Chung, and G. Best. <b>An Approximate Set Membership Approach to Resilient Multi-Robot Communication</b>. In <i>Proceedings of the IEEE International Conference on Robotics and Automation (ICRA 2026)</i>, 2026. <a href="Papers/Smith2026approximate.pdf">[<b>pdf</b>]</a> <a href="Bibtex/Smith2026ICRA.html">[<b>cite</b>]</a>
+            N. Smith, J. J. Chung, and G. Best. <a href="https://ieeexplore.ieee.org/abstract/document/11695830" target="_blank"><b>An Approximate Set Membership Approach to Resilient Multi-Robot Communication</b></a>. In <i>Proceedings of the IEEE International Conference on Robotics and Automation (ICRA 2026)</i>, 2026. <a href="Papers/Smith2026approximate.pdf">[<b>pdf</b>]</a> <a href="Bibtex/Smith2026ICRA.html">[<b>cite</b>]</a>
         </p></section>
         <section id="Milano2026towards">
         <p>
@@ -398,6 +410,215 @@
     
     </div>
     <div id="footer"></div>
+
+    <!-- <script>
+    $(document).ready(function() {
+
+        const years = [];
+
+        // Find all year headings
+        $("h2").each(function() {
+
+            const year = $(this).text().trim();
+
+            if (/^\d{4}$/.test(year)) {
+                years.push(year);
+
+                $("#yearFilter").append(
+                    `<option value="${year}">${year}</option>`
+                );
+
+                $(this).attr("data-year", year);
+            }
+        });
+
+        // Filter publications
+        $("#yearFilter").on("change", function() {
+
+            const selectedYear = $(this).val();
+
+            if (selectedYear === "all") {
+                $(".publication-item, .publication-year").show();
+                return;
+            }
+
+            $(".publication-item, .publication-year").hide();
+
+            $(`.publication-year[data-year='${selectedYear}']`)
+                .show()
+                .nextUntil(".publication-year")
+                .show();
+        });
+
+        // Mark each year heading
+        $("h2[data-year]").addClass("publication-year");
+
+        // Mark everything after each year heading
+        $(".publication-year").each(function() {
+
+            $(this)
+                .nextUntil(".publication-year")
+                .addClass("publication-item");
+
+        });
+
+    });
+    </script> -->
+
+    <script>
+
+    $(document).ready(function() {
+
+        const years = [];
+
+        // --------------------------------------------------
+        // Identify year headings
+        // --------------------------------------------------
+
+        $("h2").each(function() {
+
+            const year = $(this).text().trim();
+
+            if (/^\d{4}$/.test(year)) {
+
+                years.push(year);
+
+                $(this)
+                    .addClass("publication-year")
+                    .attr("data-year", year);
+
+            }
+
+        });
+
+        // --------------------------------------------------
+        // Mark publication content belonging to each year
+        // --------------------------------------------------
+
+        $(".publication-year").each(function() {
+
+            $(this)
+                .nextUntil(".publication-year")
+                .addClass("publication-item");
+
+        });
+
+        // --------------------------------------------------
+        // Sort years newest first
+        // --------------------------------------------------
+
+        years.sort(function(a, b) {
+            return parseInt(b) - parseInt(a);
+        });
+
+        const recentYears = years.slice(0, 5);
+        const olderYears = years.slice(5);
+
+        // --------------------------------------------------
+        // Create "All" button
+        // --------------------------------------------------
+
+        $("#yearChips").append(
+            '<button class="year-chip active" data-year="all">All</button>'
+        );
+
+        // --------------------------------------------------
+        // Create recent year chips
+        // --------------------------------------------------
+
+        recentYears.forEach(function(year) {
+
+            $("#yearChips").append(
+                '<button class="year-chip" data-year="' +
+                year +
+                '">' +
+                year +
+                '</button>'
+            );
+
+        });
+
+        // --------------------------------------------------
+        // Create Earlier Years button and hidden years
+        // --------------------------------------------------
+
+        if (olderYears.length > 0) {
+
+            $("#yearChips").append(
+                '<button class="year-chip" id="showOlderYears">Earlier Years ▼</button>'
+            );
+
+            olderYears.forEach(function(year) {
+
+                $("#olderYearContainer").append(
+                    '<button class="year-chip" data-year="' +
+                    year +
+                    '">' +
+                    year +
+                    '</button>'
+                );
+
+            });
+
+        }
+
+        // --------------------------------------------------
+        // Toggle older years
+        // --------------------------------------------------
+
+        $(document).on("click", "#showOlderYears", function() {
+
+            $("#olderYearContainer").toggleClass("visible");
+
+            if ($("#olderYearContainer").hasClass("visible")) {
+
+                $(this).text("Earlier Years ▲");
+
+            } else {
+
+                $(this).text("Earlier Years ▼");
+
+            }
+
+        });
+
+        // --------------------------------------------------
+        // Filter publications by year
+        // --------------------------------------------------
+
+        $(document).on("click", ".year-chip[data-year]", function() {
+
+            const selectedYear = $(this).data("year");
+
+            $(".year-chip[data-year]").removeClass("active");
+            $(this).addClass("active");
+
+            if (selectedYear === "all") {
+
+                $(".publication-year").show();
+                $(".publication-item").show();
+                return;
+
+            }
+
+            $(".publication-year").hide();
+            $(".publication-item").hide();
+
+            const heading =
+                $('.publication-year[data-year="' +
+                selectedYear +
+                '"]');
+
+            heading.show();
+
+            heading.nextUntil(".publication-year").show();
+
+        });
+
+    });
+
+    </script>
+
     </body>
 </html>
 
